@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluid Networks &rarr; Complete IT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. SETUP --- */
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .stage {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+        }
+
+        /* --- 2. BACKGROUND LOGIC --- */
+        .bg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            
+            /* The "Smart Move" Sizing: 
+               Cover fills the screen, Top Center keeps the logo visible. */
+            background-size: cover; 
+            background-position: top center; 
+            background-repeat: no-repeat;
+            
+            /* NEW TIMING: 13 seconds transition (Slower) */
+            transition: all 13s cubic-bezier(0.4, 0, 0.2, 1); 
+            will-change: opacity, filter;
+        }
+
+        /* --- 3. IMAGES (Desktop PNG, Mobile JPG) --- */
+        
+        /* OLD BRAND */
+        .old-brand {
+            background-image: url('old-desktop.png'); 
+            z-index: 10;
+            opacity: 1;
+            filter: blur(0px); /* Sharp */
+        }
+
+        /* NEW BRAND */
+        .new-brand {
+            background-image: url('new-desktop.png'); 
+            z-index: 5;
+            opacity: 0;
+            transform: scale(1.02);
+            filter: blur(25px); /* Starts Blurry -> Unblurs later */
+        }
+
+        /* MOBILE OVERRIDES */
+        @media (max-width: 768px) {
+            .old-brand { background-image: url('old-mobile.jpg'); }
+            .new-brand { background-image: url('new-mobile.jpg'); }
+        }
+
+        /* --- 4. LIGHT BOX OVERLAY --- */
+        .overlay-container {
+            position: absolute;
+            top: 40%; 
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            z-index: 100;
+            opacity: 0;
+            width: 85%;
+            max-width: 650px;
+            transition: all 1s ease-out; 
+        }
+
+        .message-card {
+            position: relative;
+            /* White Glass Theme */
+            background: rgba(255, 255, 255, 0.90); 
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            padding: 45px 40px 55px 40px; 
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 
+                0 25px 50px -10px rgba(0, 0, 0, 0.15), 
+                0 0 0 1px rgba(255, 255, 255, 0.8);
+            overflow: hidden;
+        }
+
+        /* Typography */
+        h1 {
+            margin: 0;
+            color: #1e293b;
+            font-weight: 300;
+            font-size: 1.8rem;
+            line-height: 1.6;
+        }
+
+        /* --- 5. THE "CONNECTED C-O" TRICK --- */
+        .brand-name {
+            display: block;
+            margin-top: 12px;
+            font-weight: 700;
+            font-size: 3rem;
+            letter-spacing: -1px;
+            
+            /* Logo Blue Gradient */
+            background: linear-gradient(90deg, #0284c7, #2563eb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* This creates the connection between C and O */
+        .connect-letters {
+            letter-spacing: -6px; /* Squeezes them together */
+            margin-right: -4px; /* Pulls the 'm' closer */
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #2563eb);
+            /* TIMING: Matches total duration (14s) */
+            transition: width 14s linear; 
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .message-card { padding: 30px 25px 40px 25px; }
+            h1 { font-size: 1.2rem; }
+            .brand-name { font-size: 2.2rem; }
+            .connect-letters { letter-spacing: -4px; margin-right: -2px; }
+        }
+
+        /* --- 6. ANIMATION STATES --- */
+        
+        /* Reveal Text */
+        .stage.show-text .overlay-container {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        /* Start Progress Bar */
+        .stage.show-text .progress-bar {
+            width: 100%;
+        }
+
+        /* MORPH BACKGROUNDS */
+        .stage.morph .old-brand {
+            opacity: 0;
+            filter: blur(25px); 
+        }
+
+        .stage.morph .new-brand {
+            opacity: 1;
+            transform: scale(1);
+            filter: blur(0px); /* Unblur Effect */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stage" id="stage">
+        <div class="new-brand bg-layer"></div>
+
+        <div class="old-brand bg-layer"></div>
+
+        <div class="overlay-container">
+            <div class="message-card">
+                <h1>
+                    Fluid Networks is evolving and becoming your
+                    <span class="brand-name">
+                        <span class="connect-letters">Co</span>mplete IT
+                    </span>
+                    provider!
+                </h1>
+                
+                <div class="progress-container">
+                    <div class="progress-bar" id="p-bar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CONFIGURATION
+        // Client requested "a few more seconds"
+        // Increased from 10s to 14s.
+        const TOTAL_DURATION = 14000; 
+        const REDIRECT_URL = "https://complete.net";
+
+        window.addEventListener('load', () => {
+            const stage = document.getElementById('stage');
+
+            // 1. Reveal Text (0.5s)
+            setTimeout(() => {
+                stage.classList.add('show-text');
+            }, 500);
+
+            // 2. Start Visual Morph (1.0s)
+            setTimeout(() => {
+                stage.classList.add('morph');
+            }, 1000);
+
+            // 3. Redirect (14.5s)
+            setTimeout(() => {
+                window.location.href = REDIRECT_URL;
+            }, TOTAL_DURATION + 500);
+        });
+    </script>
+</body>
+</html>
